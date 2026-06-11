@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ProjectLinks } from "@/components/projects/ProjectLinks";
 import { Button } from "@/components/ui/Button";
 import { NavigationLink } from "@/components/ui/NavigationLink";
 import { getProjectScreenshotsFromProject } from "@/lib/data/projects";
@@ -41,20 +42,9 @@ export function CaseStudyLayout({ project, children }: CaseStudyLayoutProps) {
               </span>
             ))}
           </div>
-          {(project.links.live || project.links.video) && (
-            <div className="mt-6 flex flex-wrap gap-3">
-              {project.links.live && (
-                <Button href={project.links.live} variant="secondary" external>
-                  Live Demo
-                </Button>
-              )}
-              {project.links.video && (
-                <Button href={project.links.video} variant="ghost" external>
-                  Video Demo
-                </Button>
-              )}
-            </div>
-          )}
+          <div className="mt-6">
+            <ProjectLinks links={project.links} />
+          </div>
         </header>
 
         {cover && (

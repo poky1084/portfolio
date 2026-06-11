@@ -43,6 +43,7 @@ function mapDbProject(
     links: {
       live: row.live_url ?? undefined,
       video: row.video_url ?? undefined,
+      git: row.git_url ?? undefined,
       caseStudy: row.status === "published" ? `/projects/${slug}` : undefined,
     },
     coverImage: row.cover_image_url ?? undefined,

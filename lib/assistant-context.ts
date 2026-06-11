@@ -10,7 +10,8 @@ export async function buildAssistantSystemPrompt(): Promise<string> {
       const status = project.status === "published" ? "published" : "coming soon";
       const caseStudy =
         project.status === "published" ? ` Case study: /projects/${project.slug}` : "";
-      return `- ${project.title} (${status}): ${project.summary} Technologies: ${project.technologies.join(", ")}.${caseStudy}`;
+      const git = project.links.git ? ` Git: ${project.links.git}` : "";
+      return `- ${project.title} (${status}): ${project.summary} Technologies: ${project.technologies.join(", ")}.${caseStudy}${git}`;
     })
     .join("\n");
 

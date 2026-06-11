@@ -1,13 +1,15 @@
 import { NavigationLink } from "@/components/ui/NavigationLink";
 import { type ComponentPropsWithoutRef, type ReactNode } from "react";
 
-type ButtonVariant = "primary" | "secondary" | "ghost";
+type ButtonVariant = "primary" | "secondary" | "outline" | "ghost";
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
     "bg-accent text-white hover:bg-accent-hover border border-accent hover:border-accent-hover",
   secondary:
     "bg-white text-foreground hover:bg-surface border border-border hover:border-gray-300",
+  outline:
+    "bg-transparent text-foreground hover:bg-surface border border-border hover:border-gray-300",
   ghost: "bg-transparent text-foreground hover:bg-surface border border-transparent",
 };
 

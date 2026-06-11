@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Button } from "@/components/ui/Button";
+import { ProjectLinks } from "@/components/projects/ProjectLinks";
 import { NavigationLink } from "@/components/ui/NavigationLink";
 import { getProjectScreenshotsFromProject } from "@/lib/data/projects";
 import type { Project } from "@/lib/types/cms";
@@ -70,19 +70,10 @@ export function ProjectCard({ project }: ProjectCardProps) {
           ))}
         </div>
 
-        <div className="flex flex-wrap gap-3">
-          {project.links.live && (
-            <Button href={project.links.live} variant="secondary" external>
-              Live Demo
-            </Button>
-          )}
-          {!isComingSoon && hasSlug && <Button href={caseStudyHref}>View Case Study</Button>}
-          {project.links.video && (
-            <Button href={project.links.video} variant="ghost" external>
-              Video Demo
-            </Button>
-          )}
-        </div>
+        <ProjectLinks
+          links={project.links}
+          caseStudyHref={!isComingSoon && hasSlug ? caseStudyHref : undefined}
+        />
       </div>
     </article>
   );

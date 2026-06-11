@@ -10,6 +10,7 @@ export type Project = {
     live?: string;
     caseStudy?: string;
     video?: string;
+    git?: string;
   };
 };
 

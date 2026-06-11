@@ -10,6 +10,8 @@ Open **SQL Editor** and run the full contents of [`schema.sql`](./schema.sql).
 
 If your database was created before the **hidden** project status was added, also run [`migrations/add-hidden-project-status.sql`](./migrations/add-hidden-project-status.sql).
 
+If your database was created before **git URL** support was added, also run [`migrations/add-git-url-to-projects.sql`](./migrations/add-git-url-to-projects.sql).
+
 ## 3. Create storage bucket
 
 1. Go to **Storage** → **New bucket**

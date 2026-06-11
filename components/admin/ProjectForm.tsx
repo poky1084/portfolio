@@ -27,6 +27,7 @@ export function ProjectForm({ project, screenshots = [] }: ProjectFormProps) {
     status: (project?.status ?? "coming-soon") as ProjectStatus,
     live_url: project?.live_url ?? "",
     video_url: project?.video_url ?? "",
+    git_url: project?.git_url ?? "",
     cover_image_url: project?.cover_image_url ?? "",
     sort_order: project?.sort_order ?? 0,
   });
@@ -46,6 +47,7 @@ export function ProjectForm({ project, screenshots = [] }: ProjectFormProps) {
       status: form.status,
       live_url: form.live_url,
       video_url: form.video_url,
+      git_url: form.git_url,
       cover_image_url: form.cover_image_url,
       sort_order: Number(form.sort_order),
     });
@@ -110,7 +112,10 @@ export function ProjectForm({ project, screenshots = [] }: ProjectFormProps) {
         <Field label="Sort order" value={String(form.sort_order)} onChange={(v) => setForm({ ...form, sort_order: Number(v) || 0 })} />
         <Field label="Live URL" value={form.live_url} onChange={(v) => setForm({ ...form, live_url: v })} />
       </div>
-      <Field label="Video URL" value={form.video_url} onChange={(v) => setForm({ ...form, video_url: v })} />
+      <div className="grid gap-4 md:grid-cols-2">
+        <Field label="Video URL" value={form.video_url} onChange={(v) => setForm({ ...form, video_url: v })} />
+        <Field label="Git URL" value={form.git_url} onChange={(v) => setForm({ ...form, git_url: v })} />
+      </div>
       <div className="space-y-6 rounded-xl border border-border bg-surface/30 p-4">
         <div>
           <h2 className="text-base font-medium text-foreground">Images</h2>

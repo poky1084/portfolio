@@ -12,6 +12,7 @@ create table if not exists public.projects (
   status text not null default 'coming-soon' check (status in ('published', 'coming-soon', 'hidden')),
   live_url text,
   video_url text,
+  git_url text,
   cover_image_url text,
   sort_order int not null default 0,
   created_at timestamptz not null default now(),

@@ -41,6 +41,7 @@ export type DbProject = {
   status: ProjectStatus;
   live_url: string | null;
   video_url: string | null;
+  git_url: string | null;
   cover_image_url: string | null;
   sort_order: number;
   created_at: string;
@@ -80,6 +81,7 @@ export type Project = {
     live?: string;
     caseStudy?: string;
     video?: string;
+    git?: string;
   };
   coverImage?: string;
   screenshots?: { src: string; alt: string; caption: string }[];

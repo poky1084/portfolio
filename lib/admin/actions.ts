@@ -68,6 +68,7 @@ type ProjectInput = {
   status: ProjectStatus;
   live_url?: string;
   video_url?: string;
+  git_url?: string;
   cover_image_url?: string;
   sort_order: number;
 };
@@ -90,6 +91,7 @@ export async function saveProject(input: ProjectInput) {
     status: input.status,
     live_url: input.live_url || null,
     video_url: input.video_url || null,
+    git_url: input.git_url || null,
     cover_image_url: input.cover_image_url || null,
     sort_order: input.sort_order,
   };
