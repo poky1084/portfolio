@@ -3,7 +3,12 @@ import { projectScreenshots } from "@/lib/project-screenshots";
 import { projects as staticProjects } from "@/lib/projects";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
-import type { DbProject, DbProjectScreenshot, Project } from "@/lib/types/cms";
+import {
+  isPublicProjectStatus,
+  type DbProject,
+  type DbProjectScreenshot,
+  type Project,
+} from "@/lib/types/cms";
 import { slugify } from "@/lib/utils/slug";
 
 function resolveProjectSlug(row: DbProject): string {
@@ -66,7 +71,9 @@ function mapStaticProject(project: (typeof staticProjects)[number]): Project {
 
 export async function getProjects(options?: { includeDrafts?: boolean }): Promise<Project[]> {
   if (!isSupabaseConfigured()) {
-    return staticProjects.map(mapStaticProject);
+    return staticProjects
+      .filter((project) => options?.includeDrafts || isPublicProjectStatus(project.status))
+      .map(mapStaticProject);
   }
 
   try {
@@ -77,13 +84,15 @@ export async function getProjects(options?: { includeDrafts?: boolean }): Promis
       .order("sort_order", { ascending: true });
 
     if (!options?.includeDrafts) {
-      query = query.eq("status", "published");
+      query = query.in("status", ["published", "coming-soon"]);
     }
 
     const { data: projects, error } = await query;
 
     if (error || !projects) {
-      return staticProjects.map(mapStaticProject);
+      return staticProjects
+        .filter((project) => options?.includeDrafts || isPublicProjectStatus(project.status))
+        .map(mapStaticProject);
     }
 
     const { data: screenshots } = await supabase
@@ -107,10 +116,13 @@ export async function getProjects(options?: { includeDrafts?: boolean }): Promis
             return dbSlug === project.slug || slugify(p.title) === slugify(project.title);
           });
         })
+        .filter((project) => options?.includeDrafts || isPublicProjectStatus(project.status))
         .map(mapStaticProject),
     );
   } catch {
-    return staticProjects.map(mapStaticProject);
+    return staticProjects
+      .filter((project) => options?.includeDrafts || isPublicProjectStatus(project.status))
+      .map(mapStaticProject);
   }
 }
 
@@ -121,7 +133,7 @@ export async function getProjectBySlug(
   if (!isSupabaseConfigured()) {
     const project = staticProjects.find((p) => p.slug === slug);
     if (!project) return null;
-    if (!options?.includeDrafts && project.status !== "published") return null;
+    if (!options?.includeDrafts && !isPublicProjectStatus(project.status)) return null;
     const mapped = mapStaticProject(project);
     const mdx = await getProjectMDX(slug);
     if (mdx) {
@@ -135,7 +147,7 @@ export async function getProjectBySlug(
     let query = supabase.from("projects").select("*").eq("slug", slug);
 
     if (!options?.includeDrafts) {
-      query = query.eq("status", "published");
+      query = query.in("status", ["published", "coming-soon"]);
     }
 
     let { data: project, error } = await query.single();
@@ -148,7 +160,7 @@ export async function getProjectBySlug(
           (item) => resolveProjectSlug(item) === slug,
         ) ?? null;
 
-      if (project && !options?.includeDrafts && project.status !== "published") {
+      if (project && !options?.includeDrafts && !isPublicProjectStatus(project.status)) {
         project = null;
       }
 
@@ -157,7 +169,9 @@ export async function getProjectBySlug(
 
     if (error || !project) {
       const fallback = staticProjects.find((p) => p.slug === slug);
-      return fallback ? mapStaticProject(fallback) : null;
+      if (!fallback) return null;
+      if (!options?.includeDrafts && !isPublicProjectStatus(fallback.status)) return null;
+      return mapStaticProject(fallback);
     }
 
     const { data: screenshots } = await supabase
@@ -169,7 +183,9 @@ export async function getProjectBySlug(
     return mapDbProject(project as DbProject, (screenshots as DbProjectScreenshot[]) ?? []);
   } catch {
     const fallback = staticProjects.find((p) => p.slug === slug);
-    return fallback ? mapStaticProject(fallback) : null;
+    if (!fallback) return null;
+    if (!options?.includeDrafts && !isPublicProjectStatus(fallback.status)) return null;
+    return mapStaticProject(fallback);
   }
 }
 

@@ -25,7 +25,11 @@ export type SiteSettingsData = {
   techStack: Record<string, string[]>;
 };
 
-export type ProjectStatus = "published" | "coming-soon";
+export type ProjectStatus = "published" | "coming-soon" | "hidden";
+
+export function isPublicProjectStatus(status: ProjectStatus): boolean {
+  return status === "published" || status === "coming-soon";
+}
 
 export type DbProject = {
   id: string;

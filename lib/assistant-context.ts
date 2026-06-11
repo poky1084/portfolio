@@ -3,7 +3,7 @@ import { getSiteSettings } from "@/lib/data/site";
 
 export async function buildAssistantSystemPrompt(): Promise<string> {
   const site = await getSiteSettings();
-  const projects = await getProjects({ includeDrafts: true });
+  const projects = await getProjects();
 
   const projectList = projects
     .map((project) => {

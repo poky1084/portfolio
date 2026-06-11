@@ -9,7 +9,7 @@ type EditProjectPageProps = {
 
 export default async function EditProjectPage({ params }: EditProjectPageProps) {
   const { id } = await params;
-  const { project } = await getAdminProject(id);
+  const { project, screenshots } = await getAdminProject(id);
 
   if (!project) {
     notFound();
@@ -19,7 +19,7 @@ export default async function EditProjectPage({ params }: EditProjectPageProps) 
     <div>
       <h1 className="text-2xl font-semibold text-foreground">Edit project</h1>
       <div className="mt-8 rounded-xl border border-border bg-white p-6">
-        <ProjectForm project={project as DbProject} />
+        <ProjectForm project={project as DbProject} screenshots={screenshots} />
       </div>
     </div>
   );

@@ -3,15 +3,17 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ImageUpload } from "@/components/admin/ImageUpload";
+import { ProjectGalleryManager } from "@/components/admin/ProjectGalleryManager";
 import { deleteProject, saveProject } from "@/lib/admin/actions";
-import type { DbProject, ProjectStatus } from "@/lib/types/cms";
+import type { DbProject, DbProjectScreenshot, ProjectStatus } from "@/lib/types/cms";
 import { slugify } from "@/lib/utils/slug";
 
 type ProjectFormProps = {
   project?: DbProject;
+  screenshots?: DbProjectScreenshot[];
 };
 
-export function ProjectForm({ project }: ProjectFormProps) {
+export function ProjectForm({ project, screenshots = [] }: ProjectFormProps) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -54,7 +56,12 @@ export function ProjectForm({ project }: ProjectFormProps) {
       return;
     }
 
-    router.push("/admin/projects");
+    if (result.id && !project?.id) {
+      router.push(`/admin/projects/${result.id}`);
+      router.refresh();
+      return;
+    }
+
     router.refresh();
   }
 
@@ -96,18 +103,40 @@ export function ProjectForm({ project }: ProjectFormProps) {
           >
             <option value="published">Published</option>
             <option value="coming-soon">Coming Soon</option>
+            <option value="hidden">Hidden</option>
           </select>
         </div>
         <Field label="Sort order" value={String(form.sort_order)} onChange={(v) => setForm({ ...form, sort_order: Number(v) || 0 })} />
         <Field label="Live URL" value={form.live_url} onChange={(v) => setForm({ ...form, live_url: v })} />
       </div>
       <Field label="Video URL" value={form.video_url} onChange={(v) => setForm({ ...form, video_url: v })} />
-      <ImageUpload
-        label="Cover image"
-        value={form.cover_image_url}
-        onChange={(url) => setForm({ ...form, cover_image_url: url })}
-        folder="projects"
-      />
+      <div className="space-y-6 rounded-xl border border-border bg-surface/30 p-4">
+        <div>
+          <h2 className="text-base font-medium text-foreground">Images</h2>
+          <p className="mt-1 text-sm text-muted">
+            The cover appears on project cards and at the top of the case study. Gallery images appear
+            in the case study content.
+          </p>
+        </div>
+        <ImageUpload
+          label="Cover image"
+          value={form.cover_image_url}
+          onChange={(url) => setForm({ ...form, cover_image_url: url })}
+          folder="projects"
+        />
+        {project?.id ? (
+          <ProjectGalleryManager
+            projectId={project.id}
+            screenshots={screenshots}
+            coverImageUrl={form.cover_image_url}
+            onCoverChange={(url) => setForm({ ...form, cover_image_url: url })}
+          />
+        ) : (
+          <p className="text-sm text-muted">
+            Save the project first, then return here to manage gallery images.
+          </p>
+        )}
+      </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
       <div className="flex gap-3">
         <button

@@ -26,6 +26,7 @@ export default async function AdminProjectsPage() {
               <th className="px-4 py-3 font-medium">Title</th>
               <th className="px-4 py-3 font-medium">Status</th>
               <th className="px-4 py-3 font-medium">Slug</th>
+              <th className="px-4 py-3 font-medium">Sort order</th>
               <th className="px-4 py-3 font-medium"></th>
             </tr>
           </thead>
@@ -35,6 +36,7 @@ export default async function AdminProjectsPage() {
                 <td className="px-4 py-3">{project.title}</td>
                 <td className="px-4 py-3 capitalize">{project.status.replace("-", " ")}</td>
                 <td className="px-4 py-3 text-muted">{project.slug}</td>
+                <td className="px-4 py-3 tabular-nums text-muted">{project.sort_order}</td>
                 <td className="px-4 py-3 text-right">
                   <Link href={`/admin/projects/${project.id}`} className="text-accent hover:underline">
                     Edit

@@ -9,7 +9,7 @@ create table if not exists public.projects (
   summary text not null,
   content text not null default '',
   technologies text[] not null default '{}',
-  status text not null default 'coming-soon' check (status in ('published', 'coming-soon')),
+  status text not null default 'coming-soon' check (status in ('published', 'coming-soon', 'hidden')),
   live_url text,
   video_url text,
   cover_image_url text,
@@ -79,10 +79,10 @@ alter table public.project_screenshots enable row level security;
 alter table public.blog_posts enable row level security;
 alter table public.site_settings enable row level security;
 
--- Public read: all projects (homepage shows coming-soon cards too)
-create policy "Public read all projects"
+-- Public read: published and coming-soon (hidden projects are admin-only)
+create policy "Public read visible projects"
   on public.projects for select
-  using (true);
+  using (status in ('published', 'coming-soon'));
 
 -- Admin read/write all projects
 create policy "Admin read all projects"

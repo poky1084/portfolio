@@ -94,13 +94,35 @@ export async function saveProject(input: ProjectInput) {
   if (input.id) {
     const { error } = await supabase.from("projects").update(payload).eq("id", input.id);
     if (error) return { error: error.message };
-  } else {
-    const { error } = await supabase.from("projects").insert(payload);
-    if (error) return { error: error.message };
+    revalidateProjectPaths(input.id);
+    return { success: true, id: input.id };
   }
 
+  const { data, error } = await supabase.from("projects").insert(payload).select("id").single();
+  if (error) return { error: error.message };
+
+  revalidateProjectPaths(data.id);
+  return { success: true, id: data.id };
+}
+
+function revalidateProjectPaths(projectId: string) {
   revalidatePath("/");
   revalidatePath("/projects/[slug]", "page");
+  revalidatePath("/admin/projects");
+  revalidatePath(`/admin/projects/${projectId}`);
+}
+
+export async function updateProjectCover(projectId: string, coverImageUrl: string) {
+  const { supabase } = await requireAuth();
+
+  const { error } = await supabase
+    .from("projects")
+    .update({ cover_image_url: coverImageUrl || null })
+    .eq("id", projectId);
+
+  if (error) return { error: error.message };
+
+  revalidateProjectPaths(projectId);
   return { success: true };
 }
 
@@ -197,14 +219,18 @@ export async function saveScreenshot(input: ScreenshotInput) {
   }
 
   revalidatePath("/projects/[slug]", "page");
+  revalidatePath("/admin/projects");
+  revalidatePath(`/admin/projects/${input.project_id}`);
   return { success: true };
 }
 
-export async function deleteScreenshot(id: string) {
+export async function deleteScreenshot(id: string, projectId: string) {
   const { supabase } = await requireAuth();
   const { error } = await supabase.from("project_screenshots").delete().eq("id", id);
   if (error) return { error: error.message };
   revalidatePath("/projects/[slug]", "page");
+  revalidatePath("/admin/projects");
+  revalidatePath(`/admin/projects/${projectId}`);
   return { success: true };
 }
 

@@ -8,6 +8,8 @@ Create a project at [supabase.com](https://supabase.com).
 
 Open **SQL Editor** and run the full contents of [`schema.sql`](./schema.sql).
 
+If your database was created before the **hidden** project status was added, also run [`migrations/add-hidden-project-status.sql`](./migrations/add-hidden-project-status.sql).
+
 ## 3. Create storage bucket
 
 1. Go to **Storage** → **New bucket**
