@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
       temperature: 0.4,
       max_tokens: 400,
       messages: [
-        { role: "system", content: buildAssistantSystemPrompt() },
+        { role: "system", content: await buildAssistantSystemPrompt() },
         ...messages,
       ],
     });

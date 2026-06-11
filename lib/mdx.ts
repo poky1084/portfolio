@@ -6,6 +6,16 @@ import { mdxComponents } from "@/mdx-components";
 
 const projectsDirectory = path.join(process.cwd(), "content/projects");
 
+export async function compileMDXContent(source: string) {
+  const { content: mdxContent } = await compileMDX({
+    source,
+    options: { parseFrontmatter: false },
+    components: mdxComponents,
+  });
+
+  return mdxContent;
+}
+
 export async function getProjectMDX(slug: string) {
   const fullPath = path.join(projectsDirectory, `${slug}.mdx`);
 

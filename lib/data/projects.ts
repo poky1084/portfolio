@@ -1,0 +1,152 @@
+import { getProjectMDX } from "@/lib/mdx";
+import { projectScreenshots } from "@/lib/project-screenshots";
+import { projects as staticProjects } from "@/lib/projects";
+import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/supabase/client";
+import type { DbProject, DbProjectScreenshot, Project } from "@/lib/types/cms";
+
+function mapDbProject(
+  row: DbProject,
+  screenshots: DbProjectScreenshot[] = [],
+): Project {
+  return {
+    slug: row.slug,
+    title: row.title,
+    summary: row.summary,
+    content: row.content,
+    technologies: row.technologies,
+    status: row.status,
+    links: {
+      live: row.live_url ?? undefined,
+      video: row.video_url ?? undefined,
+      caseStudy: row.status === "published" ? `/projects/${row.slug}` : undefined,
+    },
+    coverImage: row.cover_image_url ?? undefined,
+    screenshots: screenshots.map((s) => ({
+      src: s.src,
+      alt: s.alt,
+      caption: s.caption,
+    })),
+  };
+}
+
+function mapStaticProject(project: (typeof staticProjects)[number]): Project {
+  const shots = projectScreenshots[project.slug];
+  return {
+    slug: project.slug,
+    title: project.title,
+    summary: project.summary,
+    content: "",
+    technologies: project.technologies,
+    status: project.status,
+    links: project.links,
+    coverImage: shots?.cover,
+    screenshots: shots?.items,
+  };
+}
+
+export async function getProjects(options?: { includeDrafts?: boolean }): Promise<Project[]> {
+  if (!isSupabaseConfigured()) {
+    return staticProjects.map(mapStaticProject);
+  }
+
+  try {
+    const supabase = await createClient();
+    let query = supabase
+      .from("projects")
+      .select("*")
+      .order("sort_order", { ascending: true });
+
+    if (!options?.includeDrafts) {
+      query = query.eq("status", "published");
+    }
+
+    const { data: projects, error } = await query;
+
+    if (error || !projects) {
+      return staticProjects.map(mapStaticProject);
+    }
+
+    const { data: screenshots } = await supabase
+      .from("project_screenshots")
+      .select("*")
+      .order("sort_order", { ascending: true });
+
+    return (projects as DbProject[]).map((project) =>
+      mapDbProject(
+        project,
+        (screenshots as DbProjectScreenshot[] | null)?.filter(
+          (s) => s.project_id === project.id,
+        ) ?? [],
+      ),
+    );
+  } catch {
+    return staticProjects.map(mapStaticProject);
+  }
+}
+
+export async function getProjectBySlug(
+  slug: string,
+  options?: { includeDrafts?: boolean },
+): Promise<Project | null> {
+  if (!isSupabaseConfigured()) {
+    const project = staticProjects.find((p) => p.slug === slug);
+    if (!project) return null;
+    if (!options?.includeDrafts && project.status !== "published") return null;
+    const mapped = mapStaticProject(project);
+    const mdx = await getProjectMDX(slug);
+    if (mdx) {
+      mapped.content = ""; // MDX handled separately for static
+    }
+    return mapped;
+  }
+
+  try {
+    const supabase = await createClient();
+    let query = supabase.from("projects").select("*").eq("slug", slug);
+
+    if (!options?.includeDrafts) {
+      query = query.eq("status", "published");
+    }
+
+    const { data: project, error } = await query.single();
+
+    if (error || !project) {
+      const fallback = staticProjects.find((p) => p.slug === slug);
+      return fallback ? mapStaticProject(fallback) : null;
+    }
+
+    const { data: screenshots } = await supabase
+      .from("project_screenshots")
+      .select("*")
+      .eq("project_id", project.id)
+      .order("sort_order", { ascending: true });
+
+    return mapDbProject(project as DbProject, (screenshots as DbProjectScreenshot[]) ?? []);
+  } catch {
+    const fallback = staticProjects.find((p) => p.slug === slug);
+    return fallback ? mapStaticProject(fallback) : null;
+  }
+}
+
+export async function getProjectContent(slug: string): Promise<string | null> {
+  const project = await getProjectBySlug(slug, { includeDrafts: true });
+
+  if (project?.content) {
+    return project.content;
+  }
+
+  const mdx = await getProjectMDX(slug);
+  return mdx ? null : null; // caller uses MDX compile for static
+}
+
+export function getProjectScreenshotsFromProject(project: Project) {
+  if (!project.screenshots?.length) {
+    return undefined;
+  }
+
+  return {
+    cover: project.coverImage ?? project.screenshots[0]?.src ?? "",
+    items: project.screenshots,
+  };
+}

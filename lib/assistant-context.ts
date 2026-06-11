@@ -1,14 +1,15 @@
-import { projects } from "@/lib/projects";
-import { site } from "@/lib/site";
+import { getProjects } from "@/lib/data/projects";
+import { getSiteSettings } from "@/lib/data/site";
 
-export function buildAssistantSystemPrompt(): string {
+export async function buildAssistantSystemPrompt(): Promise<string> {
+  const site = await getSiteSettings();
+  const projects = await getProjects({ includeDrafts: true });
+
   const projectList = projects
     .map((project) => {
       const status = project.status === "published" ? "published" : "coming soon";
       const caseStudy =
-        project.status === "published"
-          ? ` Case study: /projects/${project.slug}`
-          : "";
+        project.status === "published" ? ` Case study: /projects/${project.slug}` : "";
       return `- ${project.title} (${status}): ${project.summary} Technologies: ${project.technologies.join(", ")}.${caseStudy}`;
     })
     .join("\n");

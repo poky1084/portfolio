@@ -1,9 +1,11 @@
-import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import { FadeIn } from "@/components/ui/FadeIn";
-import { site } from "@/lib/site";
+import { getSiteSettings } from "@/lib/data/site";
+import Image from "next/image";
 
-export function Hero() {
+export async function Hero() {
+  const site = await getSiteSettings();
+
   return (
     <section className="border-b border-border bg-background py-20 md:py-28">
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 md:grid-cols-2">

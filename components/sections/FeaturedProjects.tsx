@@ -1,9 +1,11 @@
 import { ProjectCard } from "@/components/projects/ProjectCard";
 import { FadeIn } from "@/components/ui/FadeIn";
 import { Section } from "@/components/ui/Section";
-import { projects } from "@/lib/projects";
+import { getProjects } from "@/lib/data/projects";
 
-export function FeaturedProjects() {
+export async function FeaturedProjects() {
+  const projects = await getProjects({ includeDrafts: true });
+
   return (
     <Section
       id="projects"

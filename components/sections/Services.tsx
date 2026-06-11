@@ -1,8 +1,10 @@
 import { FadeIn } from "@/components/ui/FadeIn";
 import { Section } from "@/components/ui/Section";
-import { site } from "@/lib/site";
+import { getSiteSettings } from "@/lib/data/site";
 
-export function Services() {
+export async function Services() {
+  const site = await getSiteSettings();
+
   return (
     <Section
       id="services"

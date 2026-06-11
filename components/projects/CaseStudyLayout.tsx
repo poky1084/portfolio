@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
+import { getProjectScreenshotsFromProject } from "@/lib/data/projects";
 import { getProjectScreenshots } from "@/lib/project-screenshots";
-import { type Project } from "@/lib/projects";
+import type { Project } from "@/lib/types/cms";
 import { type ReactNode } from "react";
 
 type CaseStudyLayoutProps = {
@@ -11,7 +12,9 @@ type CaseStudyLayoutProps = {
 };
 
 export function CaseStudyLayout({ project, children }: CaseStudyLayoutProps) {
-  const screenshots = getProjectScreenshots(project.slug);
+  const screenshots =
+    getProjectScreenshotsFromProject(project) ?? getProjectScreenshots(project.slug);
+  const cover = project.coverImage ?? screenshots?.cover;
 
   return (
     <article className="py-12 md:py-16">
@@ -54,10 +57,10 @@ export function CaseStudyLayout({ project, children }: CaseStudyLayoutProps) {
           )}
         </header>
 
-        {screenshots?.cover && (
+        {cover && (
           <div className="relative mt-10 aspect-video overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
             <Image
-              src={screenshots.cover}
+              src={cover}
               alt={`${project.title} dashboard preview`}
               fill
               className="object-cover object-top"

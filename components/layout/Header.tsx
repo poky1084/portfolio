@@ -1,16 +1,17 @@
-"use client";
-
 import Link from "next/link";
-import { site } from "@/lib/site";
+import { getSiteSettings } from "@/lib/data/site";
 
 const navLinks = [
   { href: "/#projects", label: "Projects" },
+  { href: "/blog", label: "Blog" },
   { href: "/#services", label: "Services" },
   { href: "/#about", label: "About" },
   { href: "/#contact", label: "Contact" },
 ];
 
-export function Header() {
+export async function Header() {
+  const site = await getSiteSettings();
+
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-white/90 backdrop-blur-sm">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">

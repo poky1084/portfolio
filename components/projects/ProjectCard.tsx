@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
-import { getProjectScreenshots } from "@/lib/project-screenshots";
-import { type Project } from "@/lib/projects";
+import { getProjectScreenshotsFromProject } from "@/lib/data/projects";
+import type { Project } from "@/lib/types/cms";
 
 type ProjectCardProps = {
   project: Project;
@@ -11,7 +11,8 @@ type ProjectCardProps = {
 export function ProjectCard({ project }: ProjectCardProps) {
   const isComingSoon = project.status === "coming-soon";
   const caseStudyHref = `/projects/${project.slug}`;
-  const screenshots = getProjectScreenshots(project.slug);
+  const screenshots = getProjectScreenshotsFromProject(project);
+  const cover = project.coverImage ?? screenshots?.cover;
 
   return (
     <article
@@ -21,11 +22,11 @@ export function ProjectCard({ project }: ProjectCardProps) {
           : "border-border hover:border-gray-300 hover:shadow-sm"
       }`}
     >
-      {screenshots?.cover && !isComingSoon && (
+      {cover && !isComingSoon && (
         <Link href={caseStudyHref} className="block">
           <div className="relative aspect-video bg-surface">
             <Image
-              src={screenshots.cover}
+              src={cover}
               alt={`${project.title} preview`}
               fill
               className="object-cover object-top transition-transform duration-300 hover:scale-[1.02]"
@@ -41,10 +42,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
             <h3 className="text-xl font-semibold text-foreground">{project.title}</h3>
           ) : (
             <h3 className="text-xl font-semibold text-foreground">
-              <Link
-                href={caseStudyHref}
-                className="transition-colors hover:text-accent"
-              >
+              <Link href={caseStudyHref} className="transition-colors hover:text-accent">
                 {project.title}
               </Link>
             </h3>
@@ -75,9 +73,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
               Live Demo
             </Button>
           )}
-          {!isComingSoon && (
-            <Button href={caseStudyHref}>View Case Study</Button>
-          )}
+          {!isComingSoon && <Button href={caseStudyHref}>View Case Study</Button>}
           {project.links.video && (
             <Button href={project.links.video} variant="ghost" external>
               Video Demo

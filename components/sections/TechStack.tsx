@@ -1,8 +1,9 @@
 import { FadeIn } from "@/components/ui/FadeIn";
 import { Section } from "@/components/ui/Section";
-import { site } from "@/lib/site";
+import { getSiteSettings } from "@/lib/data/site";
 
-export function TechStack() {
+export async function TechStack() {
+  const site = await getSiteSettings();
   const categories = Object.entries(site.techStack);
 
   return (

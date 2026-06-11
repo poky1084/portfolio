@@ -1,7 +1,7 @@
 import { CaseStudyLayout } from "@/components/projects/CaseStudyLayout";
-import { getProjectMDX } from "@/lib/mdx";
-import { getProjectBySlug } from "@/lib/projects";
-import { site } from "@/lib/site";
+import { getProjectBySlug } from "@/lib/data/projects";
+import { getSiteSettings } from "@/lib/data/site";
+import { compileMDXContent, getProjectMDX } from "@/lib/mdx";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
@@ -10,12 +10,16 @@ type ProjectPageProps = {
 };
 
 export async function generateStaticParams() {
-  return [{ slug: "ai-customer-support" }];
+  const { getProjects } = await import("@/lib/data/projects");
+  const projects = await getProjects();
+  return projects
+    .filter((p) => p.status === "published")
+    .map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const project = getProjectBySlug(slug);
+  const [project, site] = await Promise.all([getProjectBySlug(slug), getSiteSettings()]);
 
   if (!project) {
     return { title: "Project Not Found" };
@@ -34,7 +38,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
 
 export default async function ProjectPage({ params }: ProjectPageProps) {
   const { slug } = await params;
-  const project = getProjectBySlug(slug);
+  const project = await getProjectBySlug(slug);
 
   if (!project) {
     notFound();
@@ -44,11 +48,17 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     redirect("/#projects");
   }
 
-  const mdx = await getProjectMDX(slug);
+  let content;
 
-  if (!mdx) {
-    notFound();
+  if (project.content) {
+    content = await compileMDXContent(project.content);
+  } else {
+    const mdx = await getProjectMDX(slug);
+    if (!mdx) {
+      notFound();
+    }
+    content = mdx.content;
   }
 
-  return <CaseStudyLayout project={project}>{mdx.content}</CaseStudyLayout>;
+  return <CaseStudyLayout project={project}>{content}</CaseStudyLayout>;
 }

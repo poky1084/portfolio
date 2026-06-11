@@ -2,15 +2,17 @@ import { Button } from "@/components/ui/Button";
 import { FadeIn } from "@/components/ui/FadeIn";
 import { Section } from "@/components/ui/Section";
 import { SocialIcon, type SocialIconName } from "@/components/ui/SocialIcon";
-import { site } from "@/lib/site";
+import { getSiteSettings } from "@/lib/data/site";
 
-const socialLinks: { label: string; href: string; icon: SocialIconName }[] = [
-  { label: "LinkedIn", href: site.social.linkedin, icon: "linkedin" },
-  { label: "GitHub", href: site.social.github, icon: "github" },
-  { label: "Stack Overflow", href: site.social.stackoverflow, icon: "stackoverflow" },
-];
+export async function Contact() {
+  const site = await getSiteSettings();
 
-export function Contact() {
+  const socialLinks: { label: string; href: string; icon: SocialIconName }[] = [
+    { label: "LinkedIn", href: site.social.linkedin, icon: "linkedin" },
+    { label: "GitHub", href: site.social.github, icon: "github" },
+    { label: "Stack Overflow", href: site.social.stackoverflow, icon: "stackoverflow" },
+  ];
+
   const platformLinks = [
     { label: "Upwork", href: site.upworkUrl, icon: "upwork" as SocialIconName },
     { label: "Freelancer", href: site.freelancerUrl, icon: "freelancer" as SocialIconName },
