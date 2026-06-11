@@ -5,6 +5,7 @@ const links = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/projects", label: "Projects" },
   { href: "/admin/blog", label: "Blog" },
+  { href: "/admin/assistant", label: "AI Assistant" },
   { href: "/admin/settings", label: "Settings" },
 ];
 

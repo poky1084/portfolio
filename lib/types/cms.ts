@@ -1,3 +1,15 @@
+export type AssistantFaq = {
+  question: string;
+  answer: string;
+};
+
+export type AssistantSettings = {
+  knowledge: string;
+  instructions: string;
+  greeting: string;
+  faqs: AssistantFaq[];
+};
+
 export type SiteSettingsData = {
   name: string;
   title: string;
@@ -23,7 +35,24 @@ export type SiteSettingsData = {
   };
   services: { title: string; description: string }[];
   techStack: Record<string, string[]>;
+  assistant?: AssistantSettings;
 };
+
+export const defaultAssistantSettings: AssistantSettings = {
+  knowledge: "",
+  instructions: "",
+  greeting: "",
+  faqs: [],
+};
+
+export function getAssistantSettings(site: SiteSettingsData): AssistantSettings {
+  return {
+    knowledge: site.assistant?.knowledge ?? defaultAssistantSettings.knowledge,
+    instructions: site.assistant?.instructions ?? defaultAssistantSettings.instructions,
+    greeting: site.assistant?.greeting ?? defaultAssistantSettings.greeting,
+    faqs: site.assistant?.faqs ?? defaultAssistantSettings.faqs,
+  };
+}
 
 export type ProjectStatus = "published" | "coming-soon" | "hidden";
 

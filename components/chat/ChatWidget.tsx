@@ -8,13 +8,16 @@ type Message = {
   content: string;
 };
 
-const starterMessage: Message = {
-  role: "assistant",
-  content:
-    "Hi! I can answer questions about Krisztian's services, projects, and how to get in touch. What would you like to know?",
+type ChatWidgetProps = {
+  greeting: string;
 };
 
-export function ChatWidget() {
+export function ChatWidget({ greeting }: ChatWidgetProps) {
+  const starterMessage: Message = {
+    role: "assistant",
+    content: greeting,
+  };
+
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([starterMessage]);
   const [input, setInput] = useState("");

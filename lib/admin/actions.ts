@@ -2,8 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { getSiteSettings } from "@/lib/data/site";
 import { createClient } from "@/lib/supabase/server";
-import type { ProjectStatus, SiteSettingsData } from "@/lib/types/cms";
+import type { AssistantSettings, ProjectStatus, SiteSettingsData } from "@/lib/types/cms";
 import { normalizeSlug } from "@/lib/utils/slug";
 
 async function requireAuth() {
@@ -56,6 +57,41 @@ export async function saveSiteSettings(data: SiteSettingsData) {
 
   revalidatePath("/", "layout");
   return { success: true };
+}
+
+export async function saveAssistantSettings(assistant: AssistantSettings) {
+  const { supabase } = await requireAuth();
+  const current = (await getAdminSiteSettings()) ?? (await getSiteSettings());
+
+  const sanitized: AssistantSettings = {
+    knowledge: assistant.knowledge.trim(),
+    instructions: assistant.instructions.trim(),
+    greeting: assistant.greeting.trim(),
+    faqs: assistant.faqs
+      .map((faq) => ({
+        question: faq.question.trim(),
+        answer: faq.answer.trim(),
+      }))
+      .filter((faq) => faq.question && faq.answer),
+  };
+
+  const data: SiteSettingsData = { ...current, assistant: sanitized };
+
+  const { error } = await supabase.from("site_settings").upsert({ id: 1, data });
+
+  if (error) {
+    return { error: error.message };
+  }
+
+  revalidatePath("/", "layout");
+  revalidatePath("/admin/assistant");
+  return { success: true };
+}
+
+export async function getAssistantPromptPreview() {
+  await requireAuth();
+  const { buildAssistantSystemPrompt } = await import("@/lib/assistant-context");
+  return buildAssistantSystemPrompt();
 }
 
 type ProjectInput = {

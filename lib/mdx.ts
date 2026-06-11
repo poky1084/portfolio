@@ -16,6 +16,18 @@ export async function compileMDXContent(source: string) {
   return mdxContent;
 }
 
+export function getProjectMarkdownSource(slug: string): string | null {
+  const fullPath = path.join(projectsDirectory, `${slug}.mdx`);
+
+  if (!fs.existsSync(fullPath)) {
+    return null;
+  }
+
+  const source = fs.readFileSync(fullPath, "utf8");
+  const { content } = matter(source);
+  return content;
+}
+
 export async function getProjectMDX(slug: string) {
   const fullPath = path.join(projectsDirectory, `${slug}.mdx`);
 

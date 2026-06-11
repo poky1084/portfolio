@@ -9,9 +9,10 @@ export default async function AdminDashboardPage() {
       <h1 className="text-2xl font-semibold text-foreground">Dashboard</h1>
       <p className="mt-2 text-muted">Manage your portfolio content.</p>
 
-      <div className="mt-8 grid gap-6 md:grid-cols-3">
+      <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         <Card title="Projects" count={projects.length} href="/admin/projects" />
         <Card title="Blog posts" count={posts.length} href="/admin/blog" />
+        <Card title="AI Assistant" count={null} href="/admin/assistant" />
         <Card title="Site settings" count={null} href="/admin/settings" />
       </div>
     </div>
