@@ -1,15 +1,7 @@
+import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import { FadeIn } from "@/components/ui/FadeIn";
 import { site } from "@/lib/site";
-
-function getInitials(name: string) {
-  return name
-    .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-}
 
 export function Hero() {
   return (
@@ -36,11 +28,15 @@ export function Hero() {
         </FadeIn>
 
         <FadeIn delay={0.1} className="flex justify-center md:justify-end">
-          <div
-            className="flex h-48 w-48 items-center justify-center rounded-2xl border border-border bg-surface text-4xl font-semibold text-accent md:h-56 md:w-56"
-            aria-label={`${site.name} avatar`}
-          >
-            {getInitials(site.name)}
+          <div className="relative h-48 w-48 overflow-hidden rounded-2xl border border-border bg-surface md:h-56 md:w-56">
+            <Image
+              src={site.photo}
+              alt={site.name}
+              fill
+              className="object-cover"
+              priority
+              sizes="(max-width: 768px) 192px, 224px"
+            />
           </div>
         </FadeIn>
       </div>
