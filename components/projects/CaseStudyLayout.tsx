@@ -1,5 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
+import { getProjectScreenshots } from "@/lib/project-screenshots";
 import { type Project } from "@/lib/projects";
 import { type ReactNode } from "react";
 
@@ -9,9 +11,11 @@ type CaseStudyLayoutProps = {
 };
 
 export function CaseStudyLayout({ project, children }: CaseStudyLayoutProps) {
+  const screenshots = getProjectScreenshots(project.slug);
+
   return (
     <article className="py-12 md:py-16">
-      <div className="mx-auto max-w-3xl px-6">
+      <div className="mx-auto max-w-4xl px-6">
         <Link
           href="/#projects"
           className="text-sm font-medium text-accent transition-colors hover:text-accent-hover"
@@ -49,6 +53,19 @@ export function CaseStudyLayout({ project, children }: CaseStudyLayoutProps) {
             </div>
           )}
         </header>
+
+        {screenshots?.cover && (
+          <div className="relative mt-10 aspect-video overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
+            <Image
+              src={screenshots.cover}
+              alt={`${project.title} dashboard preview`}
+              fill
+              className="object-cover object-top"
+              priority
+              sizes="(max-width: 896px) 100vw, 896px"
+            />
+          </div>
+        )}
 
         <div className="prose mt-10 max-w-none">{children}</div>
 
