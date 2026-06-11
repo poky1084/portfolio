@@ -3,10 +3,10 @@ export const site = {
   title: "AI Automation & Full-Stack Developer",
   description:
     "Building AI-powered SaaS platforms, automation systems, and scalable APIs for startups and businesses.",
-  email: "",
+  email: "kristian.992@outlook.com",
   calendlyUrl: "",
-  upworkUrl: "",
-  freelancerUrl: "",
+  upworkUrl: "https://www.upwork.com/freelancers/~0195594b2a4077e412",
+  freelancerUrl: "https://www.freelancer.com/u/zsoltkrisztiann",
   photo: "/profile.jpg",
   social: {
     linkedin: "https://www.linkedin.com/in/zsolt-kriszti%C3%A1n-nagy-3175352b9/",
