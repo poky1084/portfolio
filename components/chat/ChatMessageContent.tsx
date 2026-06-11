@@ -28,7 +28,7 @@ function renderInlineText(text: string, isUser: boolean) {
           <NavigationLink
             key={`${part}-${index}`}
             href={part}
-            className={`underline underline-offset-2 ${
+            className={`break-all underline underline-offset-2 ${
               isUser ? "text-white" : "text-accent hover:text-accent-hover"
             }`}
           >
@@ -43,7 +43,7 @@ function renderInlineText(text: string, isUser: boolean) {
           href={part}
           target="_blank"
           rel="noopener noreferrer"
-          className={`underline underline-offset-2 ${
+          className={`break-all underline underline-offset-2 ${
             isUser ? "text-white" : "text-accent hover:text-accent-hover"
           }`}
         >
@@ -67,7 +67,7 @@ function renderBlock(block: string, isUser: boolean, blockIndex: number) {
         className={`space-y-1.5 pl-1 ${isUser ? "text-white" : "text-foreground"}`}
       >
         {lines.map((line, index) => (
-          <li key={`${line}-${index}`} className="leading-relaxed">
+          <li key={`${line}-${index}`} className="break-words leading-relaxed">
             {renderInlineText(line.replace(/^(\d+\.|•)\s+/, ""), isUser)}
           </li>
         ))}
@@ -90,7 +90,7 @@ export function ChatMessageContent({ content, isUser = false }: ChatMessageConte
   const blocks = normalized.split(/\n{2,}/);
 
   return (
-    <div className="space-y-2.5">
+    <div className="min-w-0 space-y-2.5 break-words">
       {blocks.map((block, index) => renderBlock(block, isUser, index))}
     </div>
   );

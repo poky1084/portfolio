@@ -105,14 +105,14 @@ export function ChatWidget({ greeting }: ChatWidgetProps) {
             </button>
           </div>
 
-          <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+          <div className="flex-1 space-y-3 overflow-x-hidden overflow-y-auto px-4 py-4">
             {messages.map((message, index) => (
               <div
                 key={`${message.role}-${index}`}
-                className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}
+                className={`flex min-w-0 ${message.role === "user" ? "justify-end" : "justify-start"}`}
               >
                 <div
-                  className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 text-sm ${
+                  className={`min-w-0 max-w-[90%] break-words rounded-2xl px-3.5 py-2.5 text-sm ${
                     message.role === "user"
                       ? "bg-accent text-white"
                       : "border border-border bg-white text-foreground shadow-sm"
