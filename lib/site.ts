@@ -7,7 +7,6 @@ export const site = {
   calendlyUrl: "",
   upworkUrl: "",
   freelancerUrl: "",
-  photo: "/profile.jpg",
   social: {
     linkedin: "https://www.linkedin.com/in/zsolt-kriszti%C3%A1n-nagy-3175352b9/",
     github: "https://github.com/poky1084",

@@ -4,10 +4,10 @@ import Link from "next/link";
 import { site } from "@/lib/site";
 
 const navLinks = [
-  { href: "#projects", label: "Projects" },
-  { href: "#services", label: "Services" },
-  { href: "#about", label: "About" },
-  { href: "#contact", label: "Contact" },
+  { href: "/#projects", label: "Projects" },
+  { href: "/#services", label: "Services" },
+  { href: "/#about", label: "About" },
+  { href: "/#contact", label: "Contact" },
 ];
 
 export function Header() {

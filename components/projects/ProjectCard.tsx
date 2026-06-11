@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { type Project } from "@/lib/projects";
 
@@ -7,6 +8,7 @@ type ProjectCardProps = {
 
 export function ProjectCard({ project }: ProjectCardProps) {
   const isComingSoon = project.status === "coming-soon";
+  const caseStudyHref = `/projects/${project.slug}`;
 
   return (
     <article
@@ -17,7 +19,18 @@ export function ProjectCard({ project }: ProjectCardProps) {
       }`}
     >
       <div className="mb-4 flex items-start justify-between gap-4">
-        <h3 className="text-xl font-semibold text-foreground">{project.title}</h3>
+        {isComingSoon ? (
+          <h3 className="text-xl font-semibold text-foreground">{project.title}</h3>
+        ) : (
+          <h3 className="text-xl font-semibold text-foreground">
+            <Link
+              href={caseStudyHref}
+              className="transition-colors hover:text-accent"
+            >
+              {project.title}
+            </Link>
+          </h3>
+        )}
         {isComingSoon && (
           <span className="shrink-0 rounded-full bg-surface-alt px-3 py-1 text-xs font-medium text-muted">
             Coming Soon
@@ -44,18 +57,13 @@ export function ProjectCard({ project }: ProjectCardProps) {
             Live Demo
           </Button>
         )}
-        {project.links.caseStudy && !isComingSoon && (
-          <Button href={project.links.caseStudy}>Case Study</Button>
+        {!isComingSoon && (
+          <Button href={caseStudyHref}>View Case Study</Button>
         )}
         {project.links.video && (
           <Button href={project.links.video} variant="ghost" external>
             Video Demo
           </Button>
-        )}
-        {isComingSoon && (
-          <span className="inline-flex items-center rounded-lg border border-border px-5 py-2.5 text-sm font-medium text-muted">
-            Case Study
-          </span>
         )}
       </div>
     </article>
