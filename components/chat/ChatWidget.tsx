@@ -9,13 +9,20 @@ type Message = {
 };
 
 type ChatWidgetProps = {
-  greeting: string;
+  greeting?: string;
 };
+
+const defaultGreeting =
+  "Hi! I can answer questions about my services, projects, and how to get in touch. What would you like to know?";
+
+function toMessageContent(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
 
 export function ChatWidget({ greeting }: ChatWidgetProps) {
   const starterMessage: Message = {
     role: "assistant",
-    content: greeting,
+    content: toMessageContent(greeting) || defaultGreeting,
   };
 
   const [isOpen, setIsOpen] = useState(false);
@@ -62,7 +69,12 @@ export function ChatWidget({ greeting }: ChatWidgetProps) {
         throw new Error(data.error ?? "Failed to get a response.");
       }
 
-      setMessages((current) => [...current, { role: "assistant", content: data.message }]);
+      const reply = toMessageContent(data.message);
+      if (!reply) {
+        throw new Error("No response from the assistant.");
+      }
+
+      setMessages((current) => [...current, { role: "assistant", content: reply }]);
     } catch (submitError) {
       setError(
         submitError instanceof Error

@@ -45,11 +45,15 @@ export const defaultAssistantSettings: AssistantSettings = {
   faqs: [],
 };
 
+function asString(value: unknown, fallback: string): string {
+  return typeof value === "string" ? value : fallback;
+}
+
 export function getAssistantSettings(site: SiteSettingsData): AssistantSettings {
   return {
-    knowledge: site.assistant?.knowledge ?? defaultAssistantSettings.knowledge,
-    instructions: site.assistant?.instructions ?? defaultAssistantSettings.instructions,
-    greeting: site.assistant?.greeting ?? defaultAssistantSettings.greeting,
+    knowledge: asString(site.assistant?.knowledge, defaultAssistantSettings.knowledge),
+    instructions: asString(site.assistant?.instructions, defaultAssistantSettings.instructions),
+    greeting: asString(site.assistant?.greeting, defaultAssistantSettings.greeting),
     faqs: site.assistant?.faqs ?? defaultAssistantSettings.faqs,
   };
 }

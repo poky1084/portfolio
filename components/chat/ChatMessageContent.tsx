@@ -8,8 +8,8 @@ const urlPattern = /(https?:\/\/[^\s]+|\/projects\/[a-z0-9-]+)/g;
 const markdownLinkPattern = /\[([^\]]+)\]\(([^)]+)\)/g;
 const boldPattern = /\*\*([^*]+)\*\*/g;
 
-function normalizeContent(content: string): string {
-  return content
+function normalizeContent(content: string | undefined | null): string {
+  return (content ?? "")
     .replace(markdownLinkPattern, "$2")
     .replace(boldPattern, "$1")
     .replace(/^\s*[-*]\s+/gm, "• ")
