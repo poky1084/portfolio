@@ -37,6 +37,16 @@ export function Button({
   );
 
   if (href) {
+    const isMailOrTel = href.startsWith("mailto:") || href.startsWith("tel:");
+
+    if (isMailOrTel) {
+      return (
+        <a href={href} className={classes}>
+          {content}
+        </a>
+      );
+    }
+
     if (external) {
       return (
         <a href={href} target="_blank" rel="noopener noreferrer" className={classes}>
