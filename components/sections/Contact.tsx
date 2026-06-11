@@ -1,0 +1,57 @@
+import { Button } from "@/components/ui/Button";
+import { FadeIn } from "@/components/ui/FadeIn";
+import { Section } from "@/components/ui/Section";
+import { site } from "@/lib/site";
+
+const socialLinks = [
+  { label: "LinkedIn", href: site.social.linkedin },
+  { label: "GitHub", href: site.social.github },
+  { label: "Stack Overflow", href: site.social.stackoverflow },
+];
+
+export function Contact() {
+  const platformLinks = [
+    { label: "Upwork", href: site.upworkUrl },
+    { label: "Freelancer", href: site.freelancerUrl },
+  ].filter((link) => link.href);
+
+  return (
+    <Section id="contact" title="Let's Build Something Great">
+      <FadeIn>
+        <div className="max-w-2xl">
+          <p className="text-lg text-muted">
+            Ready to discuss your next AI or SaaS project? Reach out through any of the
+            channels below.
+          </p>
+
+          <div className="mt-8 flex flex-wrap gap-4">
+            {site.email && (
+              <Button href={`mailto:${site.email}`} external>
+                Email
+              </Button>
+            )}
+            {socialLinks.map((link) => (
+              <Button key={link.label} href={link.href} variant="secondary" external>
+                {link.label}
+              </Button>
+            ))}
+            {platformLinks.map((link) => (
+              <Button key={link.label} href={link.href} variant="secondary" external>
+                {link.label}
+              </Button>
+            ))}
+            {site.calendlyUrl ? (
+              <Button href={site.calendlyUrl} external>
+                Book a Call
+              </Button>
+            ) : (
+              <Button href={site.social.linkedin} variant="ghost" external>
+                Connect on LinkedIn
+              </Button>
+            )}
+          </div>
+        </div>
+      </FadeIn>
+    </Section>
+  );
+}
