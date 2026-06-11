@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { type ComponentPropsWithoutRef } from "react";
+import { type ComponentPropsWithoutRef, type ReactNode } from "react";
 
 type ButtonVariant = "primary" | "secondary" | "ghost";
 
@@ -15,37 +15,46 @@ type ButtonProps = ComponentPropsWithoutRef<"button"> & {
   variant?: ButtonVariant;
   href?: string;
   external?: boolean;
+  icon?: ReactNode;
 };
 
 export function Button({
   variant = "primary",
   href,
   external,
+  icon,
   className = "",
   children,
   ...props
 }: ButtonProps) {
-  const classes = `inline-flex items-center justify-center rounded-lg px-5 py-2.5 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${variantStyles[variant]} ${className}`;
+  const classes = `inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${variantStyles[variant]} ${className}`;
+
+  const content = (
+    <>
+      {icon && <span className="shrink-0">{icon}</span>}
+      {children}
+    </>
+  );
 
   if (href) {
     if (external) {
       return (
         <a href={href} target="_blank" rel="noopener noreferrer" className={classes}>
-          {children}
+          {content}
         </a>
       );
     }
 
     return (
       <Link href={href} className={classes}>
-        {children}
+        {content}
       </Link>
     );
   }
 
   return (
     <button className={classes} {...props}>
-      {children}
+      {content}
     </button>
   );
 }

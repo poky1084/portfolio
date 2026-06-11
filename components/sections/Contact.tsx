@@ -1,18 +1,19 @@
 import { Button } from "@/components/ui/Button";
 import { FadeIn } from "@/components/ui/FadeIn";
 import { Section } from "@/components/ui/Section";
+import { SocialIcon, type SocialIconName } from "@/components/ui/SocialIcon";
 import { site } from "@/lib/site";
 
-const socialLinks = [
-  { label: "LinkedIn", href: site.social.linkedin },
-  { label: "GitHub", href: site.social.github },
-  { label: "Stack Overflow", href: site.social.stackoverflow },
+const socialLinks: { label: string; href: string; icon: SocialIconName }[] = [
+  { label: "LinkedIn", href: site.social.linkedin, icon: "linkedin" },
+  { label: "GitHub", href: site.social.github, icon: "github" },
+  { label: "Stack Overflow", href: site.social.stackoverflow, icon: "stackoverflow" },
 ];
 
 export function Contact() {
   const platformLinks = [
-    { label: "Upwork", href: site.upworkUrl },
-    { label: "Freelancer", href: site.freelancerUrl },
+    { label: "Upwork", href: site.upworkUrl, icon: "upwork" as SocialIconName },
+    { label: "Freelancer", href: site.freelancerUrl, icon: "freelancer" as SocialIconName },
   ].filter((link) => link.href);
 
   return (
@@ -26,26 +27,43 @@ export function Contact() {
 
           <div className="mt-8 flex flex-wrap gap-4">
             {site.email && (
-              <Button href={`mailto:${site.email}`} external>
+              <Button href={`mailto:${site.email}`} external icon={<SocialIcon name="email" />}>
                 Email
               </Button>
             )}
             {socialLinks.map((link) => (
-              <Button key={link.label} href={link.href} variant="secondary" external>
+              <Button
+                key={link.label}
+                href={link.href}
+                variant="secondary"
+                external
+                icon={<SocialIcon name={link.icon} />}
+              >
                 {link.label}
               </Button>
             ))}
             {platformLinks.map((link) => (
-              <Button key={link.label} href={link.href} variant="secondary" external>
+              <Button
+                key={link.label}
+                href={link.href}
+                variant="secondary"
+                external
+                icon={<SocialIcon name={link.icon} />}
+              >
                 {link.label}
               </Button>
             ))}
             {site.calendlyUrl ? (
-              <Button href={site.calendlyUrl} external>
+              <Button href={site.calendlyUrl} external icon={<SocialIcon name="calendar" />}>
                 Book a Call
               </Button>
             ) : (
-              <Button href={site.social.linkedin} variant="ghost" external>
+              <Button
+                href={site.social.linkedin}
+                variant="ghost"
+                external
+                icon={<SocialIcon name="linkedin" />}
+              >
                 Connect on LinkedIn
               </Button>
             )}
