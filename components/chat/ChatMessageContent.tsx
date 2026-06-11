@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavigationLink } from "@/components/ui/NavigationLink";
 
 type ChatMessageContentProps = {
   content: string;
@@ -25,7 +25,7 @@ function renderInlineText(text: string, isUser: boolean) {
 
       if (isInternal) {
         return (
-          <Link
+          <NavigationLink
             key={`${part}-${index}`}
             href={part}
             className={`underline underline-offset-2 ${
@@ -33,7 +33,7 @@ function renderInlineText(text: string, isUser: boolean) {
             }`}
           >
             View case study
-          </Link>
+          </NavigationLink>
         );
       }
 

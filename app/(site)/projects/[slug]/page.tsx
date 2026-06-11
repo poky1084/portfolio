@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { CaseStudyLayout } from "@/components/projects/CaseStudyLayout";
 import { getProjectBySlug } from "@/lib/data/projects";
 import { getSiteSettings } from "@/lib/data/site";

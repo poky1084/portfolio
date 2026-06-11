@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ImageUpload } from "@/components/admin/ImageUpload";
 import { deleteProject, saveProject } from "@/lib/admin/actions";
 import type { DbProject, ProjectStatus } from "@/lib/types/cms";
+import { slugify } from "@/lib/utils/slug";
 
 type ProjectFormProps = {
   project?: DbProject;
@@ -67,7 +68,7 @@ export function ProjectForm({ project }: ProjectFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="grid gap-4 md:grid-cols-2">
-        <Field label="Title" value={form.title} onChange={(v) => setForm({ ...form, title: v })} />
+        <Field label="Title" value={form.title} onChange={(v) => setForm({ ...form, title: v, slug: form.slug || slugify(v) })} />
         <Field label="Slug" value={form.slug} onChange={(v) => setForm({ ...form, slug: v })} />
       </div>
       <Field label="Summary" value={form.summary} onChange={(v) => setForm({ ...form, summary: v })} multiline />

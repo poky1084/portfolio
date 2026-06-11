@@ -4,13 +4,32 @@ import { projects as staticProjects } from "@/lib/projects";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import type { DbProject, DbProjectScreenshot, Project } from "@/lib/types/cms";
+import { slugify } from "@/lib/utils/slug";
+
+function resolveProjectSlug(row: DbProject): string {
+  const fromDb = slugify(row.slug);
+  if (fromDb) {
+    return fromDb;
+  }
+
+  const staticMatch = staticProjects.find(
+    (project) => slugify(project.title) === slugify(row.title),
+  );
+  if (staticMatch) {
+    return staticMatch.slug;
+  }
+
+  return slugify(row.title);
+}
 
 function mapDbProject(
   row: DbProject,
   screenshots: DbProjectScreenshot[] = [],
 ): Project {
+  const slug = resolveProjectSlug(row);
+
   return {
-    slug: row.slug,
+    slug,
     title: row.title,
     summary: row.summary,
     content: row.content,
@@ -19,7 +38,7 @@ function mapDbProject(
     links: {
       live: row.live_url ?? undefined,
       video: row.video_url ?? undefined,
-      caseStudy: row.status === "published" ? `/projects/${row.slug}` : undefined,
+      caseStudy: row.status === "published" ? `/projects/${slug}` : undefined,
     },
     coverImage: row.cover_image_url ?? undefined,
     screenshots: screenshots.map((s) => ({
@@ -79,6 +98,16 @@ export async function getProjects(options?: { includeDrafts?: boolean }): Promis
           (s) => s.project_id === project.id,
         ) ?? [],
       ),
+    ).concat(
+      staticProjects
+        .filter((project) => {
+          const dbProjects = projects as DbProject[];
+          return !dbProjects.some((p) => {
+            const dbSlug = resolveProjectSlug(p);
+            return dbSlug === project.slug || slugify(p.title) === slugify(project.title);
+          });
+        })
+        .map(mapStaticProject),
     );
   } catch {
     return staticProjects.map(mapStaticProject);
@@ -109,7 +138,22 @@ export async function getProjectBySlug(
       query = query.eq("status", "published");
     }
 
-    const { data: project, error } = await query.single();
+    let { data: project, error } = await query.single();
+
+    // Also match by normalized slug if direct lookup fails (legacy empty slug rows)
+    if (error || !project) {
+      const { data: allProjects } = await supabase.from("projects").select("*");
+      project =
+        (allProjects as DbProject[] | null)?.find(
+          (item) => resolveProjectSlug(item) === slug,
+        ) ?? null;
+
+      if (project && !options?.includeDrafts && project.status !== "published") {
+        project = null;
+      }
+
+      error = project ? null : error;
+    }
 
     if (error || !project) {
       const fallback = staticProjects.find((p) => p.slug === slug);

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { ProjectStatus, SiteSettingsData } from "@/lib/types/cms";
+import { normalizeSlug } from "@/lib/utils/slug";
 
 async function requireAuth() {
   const supabase = await createClient();
@@ -71,8 +72,14 @@ type ProjectInput = {
 export async function saveProject(input: ProjectInput) {
   const { supabase } = await requireAuth();
 
+  const slug = normalizeSlug(input.slug, input.title);
+
+  if (!slug) {
+    return { error: "Project slug is required." };
+  }
+
   const payload = {
-    slug: input.slug,
+    slug,
     title: input.title,
     summary: input.summary,
     content: input.content,
@@ -118,8 +125,14 @@ type BlogInput = {
 export async function saveBlogPost(input: BlogInput) {
   const { supabase } = await requireAuth();
 
+  const slug = normalizeSlug(input.slug, input.title);
+
+  if (!slug) {
+    return { error: "Blog slug is required." };
+  }
+
   const payload = {
-    slug: input.slug,
+    slug,
     title: input.title,
     excerpt: input.excerpt,
     content: input.content,

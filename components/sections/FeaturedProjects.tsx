@@ -4,7 +4,7 @@ import { Section } from "@/components/ui/Section";
 import { getProjects } from "@/lib/data/projects";
 
 export async function FeaturedProjects() {
-  const projects = await getProjects({ includeDrafts: true });
+  const projects = await getProjects();
 
   return (
     <Section

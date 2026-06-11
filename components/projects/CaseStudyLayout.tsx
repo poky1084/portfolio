@@ -1,6 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
 import { Button } from "@/components/ui/Button";
+import { NavigationLink } from "@/components/ui/NavigationLink";
 import { getProjectScreenshotsFromProject } from "@/lib/data/projects";
 import { getProjectScreenshots } from "@/lib/project-screenshots";
 import type { Project } from "@/lib/types/cms";
@@ -19,12 +19,12 @@ export function CaseStudyLayout({ project, children }: CaseStudyLayoutProps) {
   return (
     <article className="py-12 md:py-16">
       <div className="mx-auto max-w-4xl px-6">
-        <Link
+        <NavigationLink
           href="/#projects"
           className="text-sm font-medium text-accent transition-colors hover:text-accent-hover"
         >
           ← Back to projects
-        </Link>
+        </NavigationLink>
 
         <header className="mt-8 border-b border-border pb-8">
           <h1 className="text-3xl font-semibold tracking-tight text-foreground md:text-4xl">

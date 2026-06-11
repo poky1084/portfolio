@@ -1,6 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
 import { Button } from "@/components/ui/Button";
+import { NavigationLink } from "@/components/ui/NavigationLink";
 import { getProjectScreenshotsFromProject } from "@/lib/data/projects";
 import type { Project } from "@/lib/types/cms";
 
@@ -10,7 +10,8 @@ type ProjectCardProps = {
 
 export function ProjectCard({ project }: ProjectCardProps) {
   const isComingSoon = project.status === "coming-soon";
-  const caseStudyHref = `/projects/${project.slug}`;
+  const hasSlug = Boolean(project.slug);
+  const caseStudyHref = hasSlug ? `/projects/${project.slug}` : "#";
   const screenshots = getProjectScreenshotsFromProject(project);
   const cover = project.coverImage ?? screenshots?.cover;
 
@@ -22,8 +23,8 @@ export function ProjectCard({ project }: ProjectCardProps) {
           : "border-border hover:border-gray-300 hover:shadow-sm"
       }`}
     >
-      {cover && !isComingSoon && (
-        <Link href={caseStudyHref} className="block">
+      {cover && !isComingSoon && hasSlug && (
+        <NavigationLink href={caseStudyHref} className="block">
           <div className="relative aspect-video bg-surface">
             <Image
               src={cover}
@@ -33,20 +34,22 @@ export function ProjectCard({ project }: ProjectCardProps) {
               sizes="(max-width: 768px) 100vw, 50vw"
             />
           </div>
-        </Link>
+        </NavigationLink>
       )}
 
       <div className="flex flex-1 flex-col p-6">
         <div className="mb-4 flex items-start justify-between gap-4">
-          {isComingSoon ? (
-            <h3 className="text-xl font-semibold text-foreground">{project.title}</h3>
-          ) : (
-            <h3 className="text-xl font-semibold text-foreground">
-              <Link href={caseStudyHref} className="transition-colors hover:text-accent">
-                {project.title}
-              </Link>
-            </h3>
-          )}
+        {isComingSoon ? (
+          <h3 className="text-xl font-semibold text-foreground">{project.title}</h3>
+        ) : hasSlug ? (
+          <h3 className="text-xl font-semibold text-foreground">
+            <NavigationLink href={caseStudyHref} className="transition-colors hover:text-accent">
+              {project.title}
+            </NavigationLink>
+          </h3>
+        ) : (
+          <h3 className="text-xl font-semibold text-foreground">{project.title}</h3>
+        )}
           {isComingSoon && (
             <span className="shrink-0 rounded-full bg-surface-alt px-3 py-1 text-xs font-medium text-muted">
               Coming Soon
@@ -73,7 +76,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
               Live Demo
             </Button>
           )}
-          {!isComingSoon && <Button href={caseStudyHref}>View Case Study</Button>}
+          {!isComingSoon && hasSlug && <Button href={caseStudyHref}>View Case Study</Button>}
           {project.links.video && (
             <Button href={project.links.video} variant="ghost" external>
               Video Demo

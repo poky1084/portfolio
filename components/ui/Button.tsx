@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavigationLink } from "@/components/ui/NavigationLink";
 import { type ComponentPropsWithoutRef, type ReactNode } from "react";
 
 type ButtonVariant = "primary" | "secondary" | "ghost";
@@ -56,9 +56,9 @@ export function Button({
     }
 
     return (
-      <Link href={href} className={classes}>
+      <NavigationLink href={href} className={classes}>
         {content}
-      </Link>
+      </NavigationLink>
     );
   }
 
