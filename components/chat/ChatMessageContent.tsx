@@ -56,13 +56,16 @@ function renderInlineText(text: string, isUser: boolean) {
   });
 }
 
-function renderBlock(block: string, isUser: boolean) {
+function renderBlock(block: string, isUser: boolean, blockIndex: number) {
   const lines = block.split("\n").filter((line) => line.trim().length > 0);
   const isList = lines.every((line) => /^(\d+\.|•)\s/.test(line.trim()));
 
   if (isList) {
     return (
-      <ul className={`space-y-1.5 pl-1 ${isUser ? "text-white" : "text-foreground"}`}>
+      <ul
+        key={`block-${blockIndex}`}
+        className={`space-y-1.5 pl-1 ${isUser ? "text-white" : "text-foreground"}`}
+      >
         {lines.map((line, index) => (
           <li key={`${line}-${index}`} className="leading-relaxed">
             {renderInlineText(line.replace(/^(\d+\.|•)\s+/, ""), isUser)}
@@ -73,7 +76,10 @@ function renderBlock(block: string, isUser: boolean) {
   }
 
   return (
-    <p className={`leading-relaxed ${isUser ? "text-white" : "text-foreground"}`}>
+    <p
+      key={`block-${blockIndex}`}
+      className={`leading-relaxed ${isUser ? "text-white" : "text-foreground"}`}
+    >
       {renderInlineText(block, isUser)}
     </p>
   );
@@ -83,5 +89,9 @@ export function ChatMessageContent({ content, isUser = false }: ChatMessageConte
   const normalized = normalizeContent(content);
   const blocks = normalized.split(/\n{2,}/);
 
-  return <div className="space-y-2.5">{blocks.map((block, index) => renderBlock(block, isUser))}</div>;
+  return (
+    <div className="space-y-2.5">
+      {blocks.map((block, index) => renderBlock(block, isUser, index))}
+    </div>
+  );
 }
