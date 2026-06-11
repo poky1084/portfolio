@@ -20,7 +20,10 @@ async function requireAuth() {
   return { supabase, user };
 }
 
-export async function signIn(formData: FormData) {
+export async function signIn(
+  _prevState: { error?: string } | null,
+  formData: FormData,
+) {
   const supabase = await createClient();
   const email = String(formData.get("email") ?? "");
   const password = String(formData.get("password") ?? "");
@@ -94,20 +97,23 @@ export async function saveProject(input: ProjectInput) {
   if (input.id) {
     const { error } = await supabase.from("projects").update(payload).eq("id", input.id);
     if (error) return { error: error.message };
-    revalidateProjectPaths(input.id);
+    revalidateProjectPaths(input.id, slug);
     return { success: true, id: input.id };
   }
 
   const { data, error } = await supabase.from("projects").insert(payload).select("id").single();
   if (error) return { error: error.message };
 
-  revalidateProjectPaths(data.id);
+  revalidateProjectPaths(data.id, slug);
   return { success: true, id: data.id };
 }
 
-function revalidateProjectPaths(projectId: string) {
+function revalidateProjectPaths(projectId: string, slug?: string) {
   revalidatePath("/");
   revalidatePath("/projects/[slug]", "page");
+  if (slug) {
+    revalidatePath(`/projects/${slug}`);
+  }
   revalidatePath("/admin/projects");
   revalidatePath(`/admin/projects/${projectId}`);
 }

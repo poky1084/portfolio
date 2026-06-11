@@ -50,16 +50,15 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     redirect("/#projects");
   }
 
-  let content;
+  let content = null;
 
   if (project.content) {
     content = await compileMDXContent(project.content);
   } else {
     const mdx = await getProjectMDX(slug);
-    if (!mdx) {
-      notFound();
+    if (mdx) {
+      content = mdx.content;
     }
-    content = mdx.content;
   }
 
   return <CaseStudyLayout project={project}>{content}</CaseStudyLayout>;
