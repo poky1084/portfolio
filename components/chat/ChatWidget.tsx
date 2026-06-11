@@ -1,5 +1,6 @@
 "use client";
 
+import { ChatMessageContent } from "@/components/chat/ChatMessageContent";
 import { useEffect, useRef, useState } from "react";
 
 type Message = {
@@ -96,13 +97,16 @@ export function ChatWidget() {
                 className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}
               >
                 <div
-                  className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm leading-relaxed ${
+                  className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 text-sm ${
                     message.role === "user"
                       ? "bg-accent text-white"
-                      : "bg-surface text-foreground"
+                      : "border border-border bg-white text-foreground shadow-sm"
                   }`}
                 >
-                  {message.content}
+                  <ChatMessageContent
+                    content={message.content}
+                    isUser={message.role === "user"}
+                  />
                 </div>
               </div>
             ))}

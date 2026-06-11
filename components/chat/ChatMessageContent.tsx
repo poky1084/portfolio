@@ -1,0 +1,87 @@
+import Link from "next/link";
+
+type ChatMessageContentProps = {
+  content: string;
+};
+
+const urlPattern = /(https?:\/\/[^\s]+|\/projects\/[a-z0-9-]+)/g;
+const markdownLinkPattern = /\[([^\]]+)\]\(([^)]+)\)/g;
+const boldPattern = /\*\*([^*]+)\*\*/g;
+
+function normalizeContent(content: string): string {
+  return content
+    .replace(markdownLinkPattern, "$2")
+    .replace(boldPattern, "$1")
+    .replace(/^\s*[-*]\s+/gm, "• ")
+    .trim();
+}
+
+function renderInlineText(text: string, isUser: boolean) {
+  const parts = text.split(urlPattern);
+
+  return parts.map((part, index) => {
+    if (part.match(urlPattern)) {
+      const isInternal = part.startsWith("/");
+
+      if (isInternal) {
+        return (
+          <Link
+            key={`${part}-${index}`}
+            href={part}
+            className={`underline underline-offset-2 ${
+              isUser ? "text-white" : "text-accent hover:text-accent-hover"
+            }`}
+          >
+            View case study
+          </Link>
+        );
+      }
+
+      return (
+        <a
+          key={`${part}-${index}`}
+          href={part}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`underline underline-offset-2 ${
+            isUser ? "text-white" : "text-accent hover:text-accent-hover"
+          }`}
+        >
+          {part}
+        </a>
+      );
+    }
+
+    return <span key={`${part}-${index}`}>{part}</span>;
+  });
+}
+
+function renderBlock(block: string, isUser: boolean) {
+  const lines = block.split("\n").filter((line) => line.trim().length > 0);
+  const isList = lines.every((line) => /^(\d+\.|•)\s/.test(line.trim()));
+
+  if (isList) {
+    return (
+      <ul className={`space-y-1.5 pl-1 ${isUser ? "text-white" : "text-foreground"}`}>
+        {lines.map((line, index) => (
+          <li key={`${line}-${index}`} className="leading-relaxed">
+            {renderInlineText(line.replace(/^(\d+\.|•)\s+/, ""), isUser)}
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
+  return (
+    <p className={`leading-relaxed ${isUser ? "text-white" : "text-foreground"}`}>
+      {renderInlineText(block, isUser)}
+    </p>
+  );
+}
+
+export function ChatMessageContent({ content, isUser = false }: ChatMessageContentProps & { isUser?: boolean }) {
+  const normalized = normalizeContent(content);
+  const blocks = normalized.split(/\n{2,}/);
+
+  return <div className="space-y-2.5">{blocks.map((block, index) => renderBlock(block, isUser))}</div>;
+}
