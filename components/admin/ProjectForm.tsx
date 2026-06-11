@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ImageUpload } from "@/components/admin/ImageUpload";
@@ -155,6 +156,12 @@ export function ProjectForm({ project, screenshots = [] }: ProjectFormProps) {
             Delete
           </button>
         )}
+        <Link
+          href="/admin/projects"
+          className="rounded-lg border border-border px-5 py-2.5 text-sm font-medium text-foreground hover:bg-surface"
+        >
+          Back
+        </Link>
       </div>
     </form>
   );
