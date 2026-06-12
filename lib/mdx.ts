@@ -2,14 +2,22 @@ import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
 import { compileMDX } from "next-mdx-remote/rsc";
+import remarkGfm from "remark-gfm";
 import { mdxComponents } from "@/mdx-components";
 
 const projectsDirectory = path.join(process.cwd(), "content/projects");
 
+const mdxCompileOptions = {
+  parseFrontmatter: false,
+  mdxOptions: {
+    remarkPlugins: [remarkGfm],
+  },
+};
+
 export async function compileMDXContent(source: string) {
   const { content: mdxContent } = await compileMDX({
     source,
-    options: { parseFrontmatter: false },
+    options: mdxCompileOptions,
     components: mdxComponents,
   });
 
@@ -40,7 +48,7 @@ export async function getProjectMDX(slug: string) {
 
   const { content: mdxContent } = await compileMDX({
     source: content,
-    options: { parseFrontmatter: false },
+    options: mdxCompileOptions,
     components: mdxComponents,
   });
 
