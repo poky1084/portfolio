@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { CaseStudyCoverImage } from "@/components/projects/CaseStudyCoverImage";
 import { ProjectLinks } from "@/components/projects/ProjectLinks";
 import { Button } from "@/components/ui/Button";
 import { NavigationLink } from "@/components/ui/NavigationLink";
@@ -48,16 +48,11 @@ export function CaseStudyLayout({ project, children }: CaseStudyLayoutProps) {
         </header>
 
         {cover && (
-          <div className="relative mt-10 aspect-video overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
-            <Image
-              src={cover}
-              alt={`${project.title} dashboard preview`}
-              fill
-              className="object-cover object-top"
-              priority
-              sizes="(max-width: 896px) 100vw, 896px"
-            />
-          </div>
+          <CaseStudyCoverImage
+            src={cover}
+            alt={`${project.title} dashboard preview`}
+            caption={project.title}
+          />
         )}
 
         <div className="prose mt-10 max-w-none">{children}</div>
