@@ -1,6 +1,7 @@
 export const site = {
   name: "Krisztian Nagy Zsolt",
   title: "AI Automation & Full-Stack Developer",
+  url: "https://www.krisztiannagy.tech",
   description:
     "Building AI-powered SaaS platforms, automation systems, and scalable APIs for startups and businesses.",
   email: "kristian.992@outlook.com",

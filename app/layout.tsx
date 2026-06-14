@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import { site } from "@/lib/site";
+import { rootMetadata } from "@/lib/metadata";
 import "./globals.css";
 
 const inter = Inter({
@@ -8,18 +8,7 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: `${site.name} | ${site.title}`,
-    template: `%s | ${site.name}`,
-  },
-  description: site.description,
-  openGraph: {
-    title: `${site.name} | ${site.title}`,
-    description: site.description,
-    type: "website",
-  },
-};
+export const metadata: Metadata = rootMetadata;
 
 export default function RootLayout({
   children,

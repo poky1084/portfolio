@@ -1,6 +1,6 @@
 import { compileMDXContent } from "@/lib/mdx";
 import { getBlogPostBySlug } from "@/lib/data/blog";
-import { getSiteSettings } from "@/lib/data/site";
+import { createPageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -11,21 +11,20 @@ type BlogPostPageProps = {
 
 export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const [post, site] = await Promise.all([getBlogPostBySlug(slug), getSiteSettings()]);
+  const post = await getBlogPostBySlug(slug);
 
   if (!post) {
     return { title: "Post Not Found" };
   }
 
-  return {
+  return createPageMetadata({
     title: post.title,
     description: post.excerpt,
-    openGraph: {
-      title: `${post.title} | ${site.name}`,
-      description: post.excerpt,
-      type: "article",
-    },
-  };
+    path: `/blog/${slug}`,
+    image: post.coverImage,
+    imageAlt: post.title,
+    type: "article",
+  });
 }
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {

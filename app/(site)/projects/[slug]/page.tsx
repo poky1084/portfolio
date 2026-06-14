@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { CaseStudyLayout } from "@/components/projects/CaseStudyLayout";
 import { getProjectBySlug } from "@/lib/data/projects";
-import { getSiteSettings } from "@/lib/data/site";
+import { createPageMetadata } from "@/lib/metadata";
 import { compileMDXContent, getProjectMDX } from "@/lib/mdx";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
@@ -21,21 +21,20 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const [project, site] = await Promise.all([getProjectBySlug(slug), getSiteSettings()]);
+  const project = await getProjectBySlug(slug);
 
   if (!project) {
     return { title: "Project Not Found" };
   }
 
-  return {
+  return createPageMetadata({
     title: project.title,
     description: project.summary,
-    openGraph: {
-      title: `${project.title} | ${site.name}`,
-      description: project.summary,
-      type: "article",
-    },
-  };
+    path: `/projects/${slug}`,
+    image: project.coverImage,
+    imageAlt: project.title,
+    type: "article",
+  });
 }
 
 export default async function ProjectPage({ params }: ProjectPageProps) {
